@@ -53,7 +53,8 @@ def reply_for(prompt: str) -> str:
     digest = hashlib.sha256(prompt.strip().lower().encode("utf-8")).hexdigest()
     opener = _OPENERS[int(digest[:2], 16) % len(_OPENERS)]
     body = _SECTIONS[_bucket(prompt)]
-    topic = prompt.strip().splitlines()[0][:120]
+    lines = prompt.strip().splitlines()
+    topic = lines[0][:120] if lines else ""
     return (
         f"{opener} You asked about: {topic}\n\n"
         f"{body}\n\n"

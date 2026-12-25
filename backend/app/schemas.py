@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class RegisterIn(BaseModel):
@@ -69,6 +69,15 @@ class MessageIn(BaseModel):
     text: str = Field(min_length=1, max_length=8000)
     model: str = Field(default="auto", max_length=32)
     stream: bool = False
+
+    @field_validator("text")
+    @classmethod
+    def text_has_content(cls, value: str) -> str:
+        # A message of only spaces or newlines passes min_length but has no text;
+        # the reply builder and title builder both need at least one word.
+        if not value.strip():
+            raise ValueError("must contain at least one visible character")
+        return value
 
 
 class MessagePair(BaseModel):

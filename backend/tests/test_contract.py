@@ -142,6 +142,20 @@ def test_empty_message_rejected(client):
     assert res.status_code == 422
 
 
+def test_blank_message_is_rejected_without_crashing(client):
+    headers = auth_headers(client)
+    convo = client.post("/v1/conversations", json={"title": "Blank"}, headers=headers).json()
+    res = client.post(
+        f"/v1/conversations/{convo['id']}/messages",
+        json={"text": "   \n\t  "},
+        headers=headers,
+    )
+    assert res.status_code == 422
+    assert res.json()["error"]["code"] == "invalid_request"
+    detail = client.get(f"/v1/conversations/{convo['id']}", headers=headers).json()
+    assert detail["messages"] == []
+
+
 def test_other_users_conversation_is_hidden(client):
     owner = client.post(
         "/v1/auth/register",
